@@ -27,6 +27,7 @@ const navSections = [
     label: 'Relatórios',
     iconHeader: 'chart',
     items: [
+      { path: '/rag', label: 'Consulta IA (RAG)', icon: 'sparkles' },
       { path: '/pessoas', label: 'Fornecedores/Faturados', icon: 'bar-chart' },
       { path: '/movimentos', label: 'Operações', icon: 'pie-chart' },
     ],
@@ -116,6 +117,11 @@ function handleLogout() {
             <circle cx="12" cy="12" r="10" stroke-width="1.75"/>
             <line x1="12" y1="2" x2="12" y2="12" stroke-width="1.75"/>
             <line x1="12" y1="12" x2="20" y2="16" stroke-width="1.75"/>
+          </svg>
+          <!-- Sparkles / AI RAG icon -->
+          <svg v-else-if="item.icon === 'sparkles'" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="nav-icon">
+            <path stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+            <path stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M5 18l.8 1.7L7.5 20.5l-1.7.8L5 23l-.8-1.7L2.5 20.5l1.7-.8L5 18z"/>
           </svg>
 
           <span class="nav-label">{{ item.label }}</span>
