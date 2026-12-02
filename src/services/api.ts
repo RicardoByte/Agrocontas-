@@ -15,6 +15,8 @@ import type {
   AnalysisCheckResponse,
   LaunchMovementRequest,
   LaunchMovementResponse,
+  RagQueryRequest,
+  RagQueryResponse,
 } from '@/types/models'
 
 // Em desenvolvimento: usa '' para que o proxy do Vite (vite.config.ts) resolva /api/* → localhost:8000
@@ -229,6 +231,18 @@ export async function pagarParcela(movimentoId: number, parcelaId: number): Prom
     const response = await api.patch<ParcelaContas>(
       `/api/v1/movimentos/${movimentoId}/parcelas/${parcelaId}/pagar`,
     )
+    return response.data
+  } catch (error) {
+    handleApiError(error)
+  }
+}
+
+// ─── 3ª Etapa: Consulta Inteligente com RAG (Simples & Embeddings) ──────────
+export async function queryRag(payload: RagQueryRequest): Promise<RagQueryResponse> {
+  try {
+    const response = await api.post<RagQueryResponse>('/api/v1/rag/query', payload, {
+      timeout: 90_000,
+    })
     return response.data
   } catch (error) {
     handleApiError(error)

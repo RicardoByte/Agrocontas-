@@ -1,0 +1,387 @@
+/* ============================================================
+   AgroContas — Consulta Inteligente com RAG (3ª Etapa)
+   ============================================================ */
+
+.rag-query-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rag-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rag-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rag-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rag-mode-tab:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.rag-mode-tab--active {
+  background: var(--color-agro-forest);
+  border-color: var(--color-agro-forest);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(21, 67, 38, 0.22);
+}
+
+.rag-mode-tab--active:hover {
+  color: #ffffff;
+}
+
+.rag-mode-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(21, 67, 38, 0.1);
+  color: var(--color-agro-forest);
+}
+
+.rag-mode-tab--active .rag-mode-pill {
+  background: var(--color-agro-lime);
+  color: var(--color-agro-deep);
+}
+
+.rag-topk-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.rag-topk-select {
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rag-input-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.rag-textarea {
+  flex: 1;
+  min-height: 76px;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.rag-textarea:focus {
+  outline: none;
+  border-color: var(--color-agro-forest);
+  background: var(--color-surface);
+}
+
+.rag-submit-btn {
+  padding: 0 1.4rem;
+  border-radius: 12px;
+  border: none;
+  background: var(--color-accent-gradient);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 170px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.rag-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.rag-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rag-suggestions-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-faint);
+  margin-right: 0.25rem;
+}
+
+.rag-chip {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rag-chip:hover {
+  border-color: var(--color-agro-forest);
+  background: var(--color-accent-subtle);
+  color: var(--color-agro-forest);
+}
+
+/* ── Results Layout ────────────────────────────────────────── */
+.rag-results-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.rag-results-grid--compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1024px) {
+  .rag-results-grid--compare {
+    grid-template-columns: 1fr;
+  }
+  .rag-input-row {
+    flex-direction: column;
+  }
+  .rag-submit-btn {
+    padding: 0.85rem 1.2rem;
+  }
+}
+
+.rag-result-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.rag-result-header {
+  padding: 0.95rem 1.25rem;
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.rag-result-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rag-mode-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.65rem;
+  border-radius: 8px;
+}
+
+.rag-mode-badge--simples {
+  background: rgba(3, 105, 161, 0.12);
+  color: #0369a1;
+}
+
+.rag-mode-badge--embeddings {
+  background: rgba(21, 67, 38, 0.12);
+  color: var(--color-agro-forest);
+}
+
+.rag-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.rag-metric-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.rag-answer-box {
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rag-section-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+  margin-bottom: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rag-answer-text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+}
+
+.rag-fallback-note {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.rag-docs-box {
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rag-doc-item {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: var(--color-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rag-doc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rag-doc-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.rag-doc-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background: var(--color-agro-lime-subtle);
+  color: var(--color-agro-forest);
+  white-space: nowrap;
+}
+
+.rag-doc-content {
+  font-size: 0.77rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+.rag-doc-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.rag-term-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  padding: 0.12rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(3, 105, 161, 0.1);
+  color: #0369a1;
+}
+
+.rag-empty-state {
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 14px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.rag-empty-state h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+
+.rag-empty-state p {
+  margin: 0;
+  font-size: 0.84rem;
+  max-width: 520px;
+  margin-inline: auto;
+}

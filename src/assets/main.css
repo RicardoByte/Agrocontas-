@@ -15,6 +15,7 @@
 @import './styles/pessoas.css';
 @import './styles/classificacoes.css';
 @import './styles/movimentos.css';
+@import './styles/rag.css';
 
 /* ── Design Tokens ─────────────────────────────────────────── */
 :root {

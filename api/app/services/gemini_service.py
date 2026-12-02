@@ -127,6 +127,12 @@ class GeminiService:
             if fallback_model and fallback_model not in self.models:
                 self.models.append(fallback_model)
 
+        self.embedding_models: list[str] = [
+            "gemini-embedding-001",
+            "text-embedding-004",
+        ]
+        self.last_used_model: str = self.model
+
     async def extract_invoice_data(self, pdf_bytes: bytes) -> dict[str, Any]:
         """
         Envia o PDF para o Gemini e retorna os dados extraídos como dict.
@@ -194,12 +200,14 @@ class GeminiService:
             for attempt in range(1, _MAX_ATTEMPTS_PER_MODEL + 1):
                 try:
                     # client.aio = versão assíncrona (não bloqueia o event loop)
-                    return await asyncio.wait_for(
+                    response = await asyncio.wait_for(
                         self.client.aio.models.generate_content(
                             model=model, contents=contents, config=config
                         ),
                         timeout=_REQUEST_TIMEOUT_S,
                     )
+                    self.last_used_model = model
+                    return response
                 except asyncio.TimeoutError as e:
                     last_exc = e
                     logger.warning(
@@ -263,6 +271,59 @@ class GeminiService:
         if not isinstance(data, dict):
             raise ValueError("A IA retornou um JSON que não é um objeto de nota fiscal.")
         return data
+
+    async def generate_text(
+        self, prompt: str, system_instruction: str | None = None
+    ) -> tuple[str, str]:
+        """Gera texto em linguagem natural (usado pela camada RAG) com fallback de modelos."""
+        config = types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=0.2,
+            max_output_tokens=2048,
+        )
+        response = await self._generate_with_fallback([prompt], config)
+        raw_text = (response.text or "").strip()
+        if not raw_text:
+            raise RuntimeError("O Gemini retornou uma resposta vazia para a consulta RAG.")
+        return raw_text, self.last_used_model
+
+    async def embed_texts(
+        self,
+        texts: list[str],
+        task_type: str = "RETRIEVAL_DOCUMENT",
+    ) -> tuple[list[list[float]], str]:
+        """Gera vetores de embedding para uma lista de textos usando a API Gemini."""
+        if not texts:
+            return [], self.embedding_models[0]
+
+        last_exc: Exception | None = None
+        for emb_model in self.embedding_models:
+            try:
+                config = types.EmbedContentConfig(task_type=task_type)
+                response = await asyncio.wait_for(
+                    self.client.aio.models.embed_content(
+                        model=emb_model,
+                        contents=texts,
+                        config=config,
+                    ),
+                    timeout=_REQUEST_TIMEOUT_S,
+                )
+                vectors = [list(e.values or []) for e in (response.embeddings or [])]
+                if len(vectors) == len(texts):
+                    return vectors, emb_model
+            except genai_errors.APIError as e:
+                last_exc = e
+                code = getattr(e, "code", None)
+                logger.warning("Erro ao gerar embedding com %s (%s): %s", emb_model, code, e)
+                if code in (400, 401, 403):
+                    raise RuntimeError(f"Erro na API de Embeddings ({code}): {e}") from e
+            except asyncio.TimeoutError as e:
+                last_exc = e
+                logger.warning("Timeout ao gerar embedding com %s", emb_model)
+
+        raise GeminiUnavailableError(
+            f"Não foi possível gerar embeddings com os modelos {self.embedding_models}: {last_exc}"
+        )
 
 
 # Singleton — instanciado uma vez na vida da aplicação

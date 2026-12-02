@@ -53,6 +53,15 @@ const router = createRouter({
         requiresAuth: true,
       },
     },
+    {
+      path: '/rag',
+      name: 'rag',
+      component: () => import('@/views/RagView.vue'),
+      meta: {
+        title: 'Consulta Inteligente (RAG) | AgroContas',
+        requiresAuth: true,
+      },
+    },
   ],
 })
 

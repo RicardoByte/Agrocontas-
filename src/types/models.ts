@@ -176,3 +176,38 @@ export interface LaunchMovementResponse {
   total_parcelas: number
   valor_total: number
 }
+
+// ============================================================================
+// 3ª Etapa — Consulta Inteligente com RAG (Simples & Embeddings)
+// ============================================================================
+
+export type RagMode = 'simples' | 'embeddings'
+
+export interface RagQueryRequest {
+  question: string
+  mode: RagMode
+  top_k?: number
+}
+
+export interface RagDocumentResult {
+  doc_id: string
+  source: string
+  record_id: number
+  title: string
+  content: string
+  score: number
+  matched_terms: string[]
+}
+
+export interface RagQueryResponse {
+  question: string
+  mode: RagMode
+  answer: string
+  documents: RagDocumentResult[]
+  total_indexed: number
+  retrieved_count: number
+  execution_time_ms: number
+  llm_model: string
+  embedding_model?: string | null
+  used_fallback_answer: boolean
+}

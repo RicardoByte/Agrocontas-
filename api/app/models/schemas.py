@@ -3,7 +3,7 @@ Schemas Pydantic para validação de requisições e respostas da API do AgroCon
 """
 from datetime import date, datetime
 from decimal import Decimal
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -260,3 +260,39 @@ class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     usuario: UsuarioDTO
+
+
+# ============================================================================
+# Schemas: 3ª ETAPA — CONSULTA INTELIGENTE COM RAG (SIMPLES & EMBEDDINGS)
+# ============================================================================
+
+class RagQueryRequest(BaseModel):
+    question: str = Field(..., min_length=2, max_length=1000, description="Pergunta em linguagem natural sobre o banco de dados")
+    mode: Literal["simples", "embeddings"] = Field(
+        default="simples",
+        description="Modo de recuperação: 'simples' (lexical/TF-IDF) ou 'embeddings' (semântico vetorial)",
+    )
+    top_k: int = Field(default=6, ge=1, le=20, description="Quantidade máxima de registros recuperados no contexto")
+
+
+class RagDocumentResult(BaseModel):
+    doc_id: str
+    source: str = Field(..., description="Tabela/entidade de origem: movimento, pessoa, classificacao, parcela")
+    record_id: int
+    title: str
+    content: str
+    score: float
+    matched_terms: List[str] = Field(default_factory=list)
+
+
+class RagQueryResponse(BaseModel):
+    question: str
+    mode: Literal["simples", "embeddings"]
+    answer: str
+    documents: List[RagDocumentResult]
+    total_indexed: int
+    retrieved_count: int
+    execution_time_ms: float
+    llm_model: str
+    embedding_model: Optional[str] = None
+    used_fallback_answer: bool = False
